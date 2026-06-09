@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AG1 Comprehensive Mobile Replica with Drawers</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- Base Reset & Core Styles --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #111111;
+            background-color: #ffffff;
+            -webkit-font-smoothing: antialiased;
+            line-height: 1.4;
+            overflow-x: hidden;
+        }
+        img { max-width: 100%; display: block; }
+        a { text-decoration: none; color: inherit; }
+
+        /* Mobile-First Shell Container */
+        .mobile-viewport {
+            max-width: 480px;
+            margin: 0 auto;
+            background: #ffffff;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+            min-height: 100vh;
+        }
+
+        /* Fixed Accessibility Widget */
+        .accessibility-widget {
+            position: fixed;
+            bottom: 20px;
+            left: calc(50% - 220px);
+            z-index: 95;
+            width: 46px;
+            height: 46px;
+            background-color: #003626;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            cursor: pointer;
+        }
+        @media (max-width: 480px) {
+            .accessibility-widget { left: 15px; }
+        }
+
+        /* --- Reusable Custom Buttons & Typography --- */
+        .container { padding: 2.5rem 1.2rem; }
+        .bg-light { background-color: #f4f3f0; }
+        
+        .mobile-serif-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.85rem;
+            font-weight: 400;
+            line-height: 1.1;
+            letter-spacing: -0.5px;
+            margin-bottom: 1.2rem;
+            color: #000000;
+            text-align: center;
+        }
+        .mobile-sans-title {
+            font-size: 2.3rem;
+            font-weight: 500;
+            line-height: 1.15;
+            letter-spacing: -1px;
+            margin-bottom: 1.5rem;
+            color: #000000;
+        }
+        
+        .btn-pill-dark {
+            display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+            width: 100%; padding: 1.15rem; background-color: #003626; color: #ffffff;
+            border: none; border-radius: 50px; font-size: 1.15rem; font-weight: 500; cursor: pointer;
+        }
+        .btn-pill-outline {
+            display: flex; align-items: center; justify-content: center;
+            width: 100%; padding: 1rem; background-color: transparent; color: #003626;
+            border: 1px solid #003626; border-radius: 50px; font-size: 1.05rem; font-weight: 500; cursor: pointer;
+        }
+        .btn-pill-green {
+            display: flex; align-items: center; justify-content: center;
+            width: 100%; padding: 1.1rem; background-color: #3ce068; color: #003626;
+            border: none; border-radius: 50px; font-size: 1.1rem; font-weight: 600; cursor: pointer;
+        }
+
+        .stars-row { display: flex; align-items: center; justify-content: center; gap: 0.4rem; margin-bottom: 1rem; }
+        .star-icons { color: #3ce068; font-size: 0.95rem; letter-spacing: 1.5px; }
+        .star-label { font-size: 0.88rem; font-weight: 500; color: #111111; }
+
+        /* --- Header Segment --- */
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1.1rem 1.2rem; border-bottom: 1px solid #e2e2e2;
+            background: #ffffff; position: sticky; top: 0; z-index: 80;
+        }
+        .brand-logo { font-size: 2.6rem; font-weight: 500; color: #003626; letter-spacing: -2px; }
+        .nav-right-icons { display: flex; gap: 1.25rem; align-items: center; }
+        .icon-trigger { cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+        /* =========================================
+           DRAWERS & OVERLAYS INTERACTIVE STYLES
+           ========================================= */
+        
+        .drawer-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #ffffff; z-index: 500;
+            display: none; flex-direction: column;
+            overflow-y: auto;
+        }
+        /* Constrain drawers inside pseudo-viewport container on desktop resolutions */
+        @media (min-width: 481px) {
+            .drawer-overlay { max-width: 480px; left: auto; right: auto; margin: 0 auto; border-left: 1px solid #e2e2e2; border-right: 1px solid #e2e2e2; }
+        }
+
+        /* --- Your Cart Drawer UI (20-06-16.png) --- */
+        .drawer-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1.2rem 1.5rem; border-bottom: 1px solid #eee; background: #ffffff;
+        }
+        .drawer-title { font-size: 1.3rem; font-weight: 600; color: #000000; }
+        .close-action-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #003626; font-weight: 300; }
+        
+        .cart-empty-body {
+            flex-grow: 1; display: flex; flex-direction: column; align-items: center;
+            justify-content: center; padding: 2.5rem 1.5rem; text-align: center;
+        }
+        .empty-cart-graphic-box { margin-bottom: 2rem; color: #003626; display: flex; justify-content: center; }
+        .cart-headline-text { font-size: 1.35rem; font-weight: 600; margin-bottom: 0.6rem; color: #000000; }
+        .cart-subline-text { font-size: 1.05rem; color: #555555; margin-bottom: 2.5rem; line-height: 1.4; padding: 0 1rem; }
+
+        /* --- Navigation Menu Drawer UI (20-06-06.png) --- */
+        .menu-top-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1.1rem 1.5rem; border-bottom: 1px solid #e2e2e2; background: #ffffff;
+        }
+        .menu-tabs-row { display: flex; padding: 1.2rem 1.5rem; gap: 1.5rem; border-bottom: 1px solid #eee; }
+        .menu-tab-item { font-size: 1.3rem; font-weight: 500; color: #111111; cursor: pointer; position: relative; padding-bottom: 0.4rem; }
+        .menu-tab-item.active { border-bottom: 3px solid #3ce068; }
+
+        .shop-all-banner-card {
+            display: flex; justify-content: space-between; align-items: center;
+            background-color: #f4f3f0; margin: 1.5rem 1.5rem 0 1.5rem; padding: 1.2rem 1.5rem;
+            border-radius: 4px; font-size: 1.15rem; font-weight: 500; color: #000000;
+        }
+        .menu-section-group { padding: 2rem 1.5rem 0 1.5rem; }
+        .menu-section-label { font-size: 0.85rem; font-weight: 600; color: #555555; letter-spacing: 0.5px; margin-bottom: 1.2rem; }
+        
+        /* Product Item Cards */
+        .menu-product-row { display: flex; gap: 1.2rem; align-items: flex-start; margin-bottom: 1.8rem; }
+        .menu-product-img-frame { width: 70px; height: 70px; background-color: #f4f3f0; display: flex; align-items: center; justify-content: center; border-radius: 2px; flex-shrink: 0; padding: 4px; }
+        .menu-product-img-frame img { max-height: 100%; object-fit: contain; }
+        .menu-product-details-box { display: flex; flex-direction: column; gap: 0.25rem; }
+        .menu-product-title-row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+        .menu-product-name { font-size: 1.2rem; font-weight: 600; color: #000000; }
+        
+        /* Badges styling */
+        .badge-pill { font-size: 0.68rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 2px; letter-spacing: 0.5px; }
+        .badge-blue { background-color: #bee3f8; color: #2b6cb0; }
+        .badge-cyan { background-color: #e6fffa; color: #234e52; border: 1px solid #cbd5e0; }
+        .badge-green { background-color: #c6f6d5; color: #22543d; }
+        .menu-product-tagline { font-size: 0.98rem; color: #555555; line-height: 1.3; }
+
+        /* =========================================
+           CORE LAYOUT CONTENT SEGMENTS
+           ========================================= */
+
+        /* --- Hero Segment --- */
+        .hero-banner-img { width: 100%; height: 290px; object-fit: cover; }
+        .hero-wrapper { padding: 2.2rem 1.2rem; text-align: center; }
+        .hero-wrapper p { font-size: 1.12rem; color: #111111; line-height: 1.45; margin-bottom: 1.8rem; }
+        .guarantee-note { display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-top: 1.1rem; font-size: 0.92rem; font-weight: 400; color: #111111; }
+
+        /* --- Value Props Segment --- */
+        .value-props-box { padding: 2.2rem 1.2rem 1.2rem 1.2rem; border-top: 1px solid #eeeeee; }
+        .prop-row { display: flex; align-items: center; gap: 1.2rem; margin-bottom: 2rem; }
+        .prop-vector { width: 38px; height: 38px; flex-shrink: 0; }
+        .prop-row span { font-size: 1.35rem; font-weight: 400; line-height: 1.2; color: #000000; }
+
+        /* --- Top Performers Segment --- */
+        .performers-box { padding: 3rem 1.2rem; background-color: #f4f3f0; }
+        .tabs-scroller { display: flex; gap: 1.5rem; overflow-x: auto; white-space: nowrap; margin-bottom: 1.5rem; border-bottom: 1px solid #dcdcdc; }
+        .tabs-scroller::-webkit-scrollbar { display: none; }
+        .tab-node { padding-bottom: 0.75rem; font-size: 1.05rem; color: #666666; font-weight: 400; position: relative; }
+        .tab-node.active { color: #000000; font-weight: 500; }
+        .tab-node.active::after { content: ''; position: absolute; bottom: -1px; left: 0; width: 100%; height: 2px; background-color: #000000; }
+        .video-card-thumb { width: 100%; height: 240px; object-fit: cover; border-radius: 2px; margin-bottom: 1.5rem; }
+        .block-quote { font-size: 1.22rem; line-height: 1.45; font-weight: 400; color: #111111; margin-bottom: 1.5rem; }
+        .author-subtitle { font-size: 0.75rem; font-weight: 500; letter-spacing: 0.8px; color: #666666; text-transform: uppercase; }
+
+        /* --- Comparison Table Segment --- */
+        .comparison-box { padding: 3rem 1.2rem; background-color: #ffffff; }
+        .table-clip { overflow-x: auto; margin-top: 1rem; }
+        .table-clip::-webkit-scrollbar { display: none; }
+        .mobile-grid-table { width: 100%; min-width: 440px; border-collapse: collapse; }
+        .mobile-grid-table th, .mobile-grid-table td { padding: 0.95rem 0.4rem; border-bottom: 1px solid #e5e5e5; text-align: center; font-size: 0.95rem; }
+        .mobile-grid-table th { font-weight: 500; color: #111111; padding-bottom: 1.2rem; }
+        .mobile-grid-table td:first-child, .mobile-grid-table th:first-child { text-align: left; font-weight: 400; font-size: 1rem; width: 40%; }
+        
+        .ag1-highlight-col { background-color: #003626; color: #ffffff; width: 95px; }
+        .ag1-badge-header { font-size: 1.45rem; font-weight: 400; padding: 0.6rem 0.4rem !important; }
+        
+        .status-dot { width: 25px; height: 25px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+        .status-dot.checked { background-color: #3ce068; color: #003626; font-size: 0.85rem; font-weight: bold; }
+        .status-dot.empty { border: 2px solid #e0e0e0; background: transparent; }
+        .table-caption-note { font-size: 0.78rem; font-style: italic; color: #555555; margin-top: 1.2rem; line-height: 1.4; }
+
+        /* --- Pricing Breakdown Segment --- */
+        .pricing-box { padding: 3rem 1.2rem; background-color: #f4f3f0; }
+        .product-group-art { width: 100%; height: auto; max-height: 220px; object-fit: contain; margin: 1.8rem 0; }
+        .invoice-line { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.3rem; }
+        .invoice-title { font-size: 1.15rem; font-weight: 600; color: #000000; }
+        .invoice-desc { font-size: 0.92rem; color: #666666; margin-bottom: 1.4rem; border-bottom: 1px solid #e0dfdb; padding-bottom: 1.2rem; }
+        .invoice-value { font-size: 1.15rem; font-weight: 600; color: #000000; }
+        .price-crossout { text-decoration: line-through; color: #999999; font-weight: 400; font-size: 0.92rem; margin-left: 0.25rem; }
+        
+        .section-sub-label { font-size: 0.76rem; font-weight: 500; letter-spacing: 1px; color: #555555; margin-bottom: 1.2rem; text-transform: uppercase; font-family: monospace; }
+        .kit-line { display: flex; justify-content: space-between; margin-bottom: 0.3rem; font-size: 1.1rem; font-weight: 600; }
+        .kit-sub-desc { font-size: 0.9rem; color: #666666; margin-bottom: 1.4rem; }
+        
+        .grand-total-row { display: flex; justify-content: space-between; font-weight: 600; font-size: 1.2rem; border-top: 1px solid #e0dfdb; padding-top: 1.5rem; margin-top: 1rem; color: #000000; }
+        .grand-total-footnote { text-align: center; font-size: 0.82rem; color: #555555; margin: 0.8rem 0 2rem 0; }
+        .double-guarantee-box { display: flex; flex-direction: column; gap: 0.5rem; align-items: center; margin-top: 0.5rem; font-size: 0.92rem; }
+        .double-guarantee-box div { display: flex; align-items: center; gap: 0.5rem; }
+
+        /* --- Dietary Checklist Segment --- */
+        .dietary-features-grid { display: grid; grid-template-columns: 1fr 1fr; row-gap: 1.8rem; column-gap: 1rem; margin-top: 3rem; border-top: 1px solid #e0dfdb; padding-top: 3rem; }
+        .dietary-node { display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; font-weight: 600; letter-spacing: 0.5px; color: #000000; }
+
+        /* --- Reviews Layout Segment --- */
+        .social-reviews-box { padding: 3rem 0; border-top: 1px solid #eeeeee; }
+        .social-reviews-box .title-area { padding: 0 1.2rem; }
+        .horizontal-scroller-track { display: flex; gap: 1rem; overflow-x: auto; padding: 0 1.2rem 1.5rem 1.2rem; margin-bottom: 0.5rem; }
+        .horizontal-scroller-track::-webkit-scrollbar { display: none; }
+        
+        .video-review-panel { min-width: 82%; background: #ffffff; }
+        .video-box-container { width: 100%; height: 420px; object-fit: cover; border-radius: 4px; position: relative; margin-bottom: 1rem; }
+        .video-play-overlay { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 64px; height: 64px; background: rgba(255,255,255,0.15); border: 2px solid #ffffff; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .video-play-overlay svg { fill: #ffffff; width: 22px; height: 22px; margin-left: 4px; }
+        
+        .review-category-tag { font-size: 0.92rem; color: #111111; margin-bottom: 0.8rem; position: relative; padding-top: 0.5rem;}
+        .review-category-tag::before { content: ''; position: absolute; top: 0; left: 0; width: 24px; height: 1px; background: #cccccc; }
+        .video-review-panel h3 { font-size: 1.35rem; font-weight: 600; color: #000000; margin-bottom: 0.2rem; }
+        .review-author-name { font-size: 0.82rem; color: #666666; letter-spacing: 0.5px; text-transform: uppercase; }
+        .action-container { padding: 0 1.2rem; }
+
+        /* --- Research Statistics Segment --- */
+        .research-stats-box { padding: 3rem 1.2rem; border-top: 1px solid #eeeeee; }
+        .single-arm-badge { background-color: #3ce068; display: inline-block; padding: 0.45rem 0.85rem; font-family: monospace; font-size: 0.88rem; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 2rem; color: #003626; }
+        .huge-stat-node { margin-bottom: 2.2rem; }
+        .huge-stat-node h1 { font-size: 5.2rem; font-weight: 400; line-height: 1; letter-spacing: -2px; margin-bottom: 0.4rem; color: #000000; }
+        .huge-stat-node p { font-size: 1.05rem; font-weight: 600; line-height: 1.35; color: #111111; }
+        .research-disclaimer { font-size: 0.78rem; color: #666666; font-style: italic; margin-bottom: 2.2rem; line-height: 1.45; }
+
+        /* --- Whole Body Benefits Segment --- */
+        .benefits-scoop-box { padding: 3rem 1.2rem; border-top: 1px solid #eeeeee; }
+        .benefits-scoop-box > p { font-size: 1.1rem; line-height: 1.45; color: #111111; margin-bottom: 2rem; }
+        .benefit-product-card { background-color: #f4f3f0; position: relative; margin-bottom: 1.5rem; }
+        .benefit-product-card img { width: 100%; height: 230px; object-fit: cover; }
+        .expand-toggle-icon { position: absolute; top: 1rem; right: 1rem; width: 44px; height: 44px; background: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 300; color: #003626; cursor: pointer; }
+        .benefit-text-area { padding: 1.6rem; }
+        .benefit-text-area h3 { font-size: 1.5rem; font-weight: 500; margin-bottom: 0.6rem; color: #000000; }
+        .benefit-text-area p { font-size: 0.98rem; line-height: 1.45; color: #111111; }
+
+        /* --- Accordion FAQ Segment --- */
+        .faq-block { padding: 3rem 1.2rem; border-top: 1px solid #eeeeee; }
+        .faq-headline { font-size: 2.8rem; font-weight: 500; margin-bottom: 2rem; letter-spacing: -1px; }
+        details { border-bottom: 1px solid #e5e5e5; padding: 1.4rem 0; width: 100%; }
+        summary { font-size: 1.22rem; font-weight: 600; color: #000000; list-style: none; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        summary::-webkit-details-marker { display: none; }
+        .faq-icon-marker { font-size: 1.6rem; font-weight: 300; line-height: 1; color: #003626; }
+        .faq-body-panel { padding-top: 1.2rem; font-size: 1.05rem; color: #111111; line-height: 1.5; }
+        .faq-body-panel p { margin-bottom: 1.2rem; }
+
+        /* --- Social Hub Movement Signpost --- */
+        .movement-signpost { padding: 3.5rem 1.2rem; background-color: #f4f3f0; }
+        .movement-signpost h4 { font-size: 1.25rem; font-weight: 600; color: #000000; margin-bottom: 0.4rem; }
+        .movement-signpost h2 { font-size: 2.8rem; font-weight: 500; color: #000000; letter-spacing: -1px; margin-bottom: 1.8rem; }
+        .insta-handle { display: flex; align-items: center; gap: 0.6rem; font-size: 1.15rem; font-weight: 500; color: #70634e; }
+        .insta-handle svg { width: 22px; height: 22px; fill: currentColor; }
+
+        /* --- Unified Footer Ecosystem --- */
+        footer { background-color: #002b1d; color: #ffffff; padding: 3.5rem 1.2rem 2.5rem 1.2rem; }
+        .footer-connect-title { font-size: 1.1rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 0.5rem; text-align: center; }
+        .footer-connect-subtitle { font-size: 0.95rem; color: #cccccc; text-align: center; margin-bottom: 1.5rem; }
+        
+        .newsletter-form-container { position: relative; width: 100%; margin-bottom: 3rem; }
+        .newsletter-form-container input { width: 100%; padding: 1.15rem 3rem 1.15rem 1.5rem; border-radius: 50px; border: none; background: #ffffff; font-size: 1.05rem; outline: none; color: #111111; }
+        .newsletter-form-container button { position: absolute; right: 1.5rem; top: 50%; transform: translateY(-50%); background: none; border: none; font-size: 1.3rem; color: #002b1d; cursor: pointer; }
+        
+        .footer-accordion { border-bottom: 1px solid rgba(255,255,255,0.15); padding: 1.2rem 0; }
+        .footer-accordion summary { color: #ffffff; font-size: 1.05rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+        .footer-accordion summary .faq-icon-marker { color: #ffffff; font-size: 1.2rem; }
+        .footer-links-list { list-style: none; padding: 1rem 0 0.5rem 0; }
+        .footer-links-list li { font-size: 0.95rem; color: #bbbbbb; padding: 0.5rem 0; cursor: pointer; }
+        
+        .footer-social-strip { display: flex; justify-content: center; gap: 1.8rem; margin: 3rem 0; }
+        .footer-social-strip svg { width: 24px; height: 24px; fill: #ffffff; }
+        
+        .mega-brand-watermark { font-size: 6.2rem; font-weight: 400; text-align: center; color: #ffffff; letter-spacing: -3px; line-height: 1; margin-bottom: 0.5rem; }
+        .copyright-tag { text-align: center; font-size: 0.95rem; color: #aaaaaa; margin-bottom: 2.5rem; }
+        
+        .footer-divider-line { width: 100%; height: 1px; background-color: rgba(255,255,255,0.15); margin: 1.5rem 0; }
+        .localization-selector-node { display: flex; align-items: center; justify-content: center; gap: 0.6rem; font-size: 1.05rem; font-weight: 500; color: #ffffff; }
+        .localization-selector-node .flag-icon { width: 22px; height: 15px; background: url('https://upload.wikimedia.org/wikipedia/en/a/a4/Flag_of_the_United_States.svg') no-repeat center; background-size: cover; border-radius: 1px; }
+
+        .fda-regulatory-card { border: 1px solid rgba(255,255,255,0.2); padding: 1.2rem; font-size: 0.78rem; line-height: 1.5; color: #dddddd; margin-bottom: 2rem; margin-top: 2rem; text-align: left; }
+        .fine-legal-disclosures-box { font-size: 0.75rem; line-height: 1.6; color: #aaaaaa; text-align: left; }
+        .fine-legal-disclosures-box p { margin-bottom: 1.2rem; }
+        
+        .bottom-utility-links { display: flex; flex-direction: column; gap: 1rem; margin-top: 2.5rem; font-size: 0.88rem; color: #cccccc; }
+        .bottom-utility-links a { display: block; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.5rem; }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-viewport">
+        
+        <div id="cartDrawer" class="drawer-overlay">
+            <div class="drawer-header">
+                <div class="drawer-title">Your Cart</div>
+                <button class="close-action-btn" onclick="toggleCart(false)">✕</button>
+            </div>
+            <div class="cart-empty-body">
+                <div class="empty-cart-graphic-box">
+                    <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                        <circle cx="9" cy="21" r="1"></circle>
+                        <circle cx="20" cy="21" r="1"></circle>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                        <line x1="12" y1="9" x2="16" y2="9"></line>
+                        <line x1="14" y1="7" x2="14" y2="11"></line>
+                    </svg>
+                </div>
+                <div class="cart-headline-text">Add items to your cart</div>
+                <div class="cart-subline-text">Browse our products and add items to start your order.</div>
+                <button class="btn-pill-dark" onclick="toggleCart(false)">Start Shopping ➔</button>
+            </div>
+        </div>
+
+        <div id="menuDrawer" class="drawer-overlay">
+            <div class="menu-top-bar">
+                <div class="brand-logo">AG1®</div>
+                <div class="header-icons">
+                    <div class="icon-trigger" onclick="toggleMenu(false); toggleCart(true);">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.5"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                    </div>
+                    <button class="close-action-btn" onclick="toggleMenu(false)" style="font-size: 1.8rem;">✕</button>
+                </div>
+            </div>
+            
+            <div class="menu-tabs-row">
+                <div class="menu-tab-item active">Shop</div>
+                <div class="menu-tab-item">Science</div>
+                <div class="menu-tab-item">Explore</div>
+                <div class="menu-tab-item">Sign In</div>
+            </div>
+
+            <div class="shop-all-banner-card">
+                <span>Shop All Products</span>
+                <span>➔</span>
+            </div>
+
+            <div class="menu-section-group">
+                <div class="menu-section-label">SHOP AG1</div>
+                <div class="menu-product-row">
+                    <div class="menu-product-img-frame">
+                        <img src="https://images.unsplash.com/photo-1616683693504-3ea7e9ad6fec?auto=format&fit=crop&q=80" alt="AG1 Pouch asset icon">
+                    </div>
+                    <div class="menu-product-details-box">
+                        <div class="menu-product-title-row">
+                            <span class="menu-product-name">AG1 Next Gen</span>
+                            <span class="badge-pill badge-blue">BEST SELLER</span>
+                        </div>
+                        <p class="menu-product-tagline">Our flagship, clinically-backed formula.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-section-group">
+                <div class="menu-section-label">SHOP AGZ</div>
+                <div class="menu-product-row">
+                    <div class="menu-product-img-frame">
+                        <img src="https://images.unsplash.com/photo-1550989460-0adf9ea622e2?auto=format&fit=crop&q=80" alt="AGZ Sleep asset box">
+                    </div>
+                    <div class="menu-product-details-box">
+                        <div class="menu-product-name">AGZ for Sleep</div>
+                        <p class="menu-product-tagline">Melatonin-free sleep support.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-section-group" style="padding-bottom: 3rem;">
+                <div class="menu-section-label">ADDITIONAL SUPPORT</div>
+                
+                <div class="menu-product-row">
+                    <div class="menu-product-img-frame">
+                        <img src="https://images.unsplash.com/photo-1611080626919-7cf5a9dbab5b?auto=format&fit=crop&q=80" alt="Omega3 asset container">
+                    </div>
+                    <div class="menu-product-details-box">
+                        <div class="menu-product-title-row">
+                            <span class="menu-product-name">AG Omega3</span>
+                            <span class="badge-pill badge-cyan">ENHANCED</span>
+                        </div>
+                        <p class="menu-product-tagline">Support brain, heart, and immune health.</p>
+                    </div>
+                </div>
+
+                <div class="menu-product-row">
+                    <div class="menu-product-img-frame">
+                        <img src="https://images.unsplash.com/photo-1610970881699-44a55b4cfd87?auto=format&fit=crop&q=80" alt="CoQ10 asset bottle pack">
+                    </div>
+                    <div class="menu-product-details-box">
+                        <div class="menu-product-title-row">
+                            <span class="menu-product-name">AG Omega3 + CoQ10</span>
+                            <span class="badge-pill badge-green">NEW</span>
+                        </div>
+                        <p class="menu-product-tagline">Support heart health, cellular energy, and healthy aging.</p>
+                    </div>
+                </div>
+
+                <div class="menu-product-row">
+                    <div class="menu-product-img-frame">
+                        <img src="https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?auto=format&fit=crop&q=80" alt="Vitamin D3 asset product">
+                    </div>
+                    <div class="menu-product-details-box">
+                        <div class="menu-product-name">Vitamin D3 + K2</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="accessibility-widget" aria-label="Accessibility Option interface Node">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="4" r="2"></circle>
+                <path d="M6 8h12l-1.5 12h-9L6 8z"></path>
+                <path d="M4 12h16"></path>
+            </svg>
+        </div>
+
+        <header>
+            <div class="brand-logo">AG1®</div>
+            <div class="nav-right-icons">
+                <div class="icon-trigger" onclick="toggleCart(true)">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.5"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                </div>
+                <div class="icon-trigger" onclick="toggleMenu(true)">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </div>
+            </div>
+        </header>
+
+        <section>
+            <img src="https://images.unsplash.com/photo-1552674605-17147407a2d4?auto=format&fit=crop&q=80" alt="Active outdoor lifestyle view" class="hero-banner-img">
+            <div class="hero-wrapper">
+                <div class="stars-row">
+                    <span class="star-icons">★★★★★</span>
+                    <span class="star-label">50,000+ Verified 5-star reviews</span>
+                </div>
+                <h1 class="mobile-serif-title">It's what's inside that counts</h1>
+                <p>AG1 is a Daily Health Drink, packed with 75 high-quality ingredients and third-party tested for safety.</p>
+                <button class="btn-pill-dark">Start Your AG1 Today →</button>
+                <div class="guarantee-note">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    90-day money back guarantee
+                </div>
+            </div>
+        </section>
+
+        <section class="value-props-box">
+            <div class="prop-row">
+                <svg class="prop-vector" viewBox="0 0 24 24" fill="none" stroke="#003626" stroke-width="1"><circle cx="12" cy="12" r="11"></circle><path d="M12 22c0-8-4-12-8-12 0 0 4 0 8 12zm0 0c0-8 4-12 8-12 0 0-4 0-8 12z"></path><path d="M12 10v12"></path></svg>
+                <span>Vegan, Gluten-Free, and Dairy-Free</span>
+            </div>
+            <div class="prop-row">
+                <svg class="prop-vector" viewBox="0 0 24 24" fill="none" stroke="#003626" stroke-width="1.5"><path d="M4 6h12a4 4 0 0 1 0 8H8a4 4 0 0 0 0 8h12"></path></svg>
+                <span>Helps improve digestion*</span>
+            </div>
+            <div class="prop-row">
+                <svg class="prop-vector" viewBox="0 0 24 24" fill="none" stroke="#003626" stroke-width="1.5"><path d="M12 2l3 3h4v4l3 3-3 3v4h-4l-3 3-3-3H6v-4L3 12l3-3V5h4z"></path></svg>
+                <span>Third-party certified for safety</span>
+            </div>
+        </section>
+
+        <section class="performers-box">
+            <h2 class="mobile-sans-title">The world's top performers drink AG1</h2>
+            <div class="tabs-scroller">
+                <div class="tab-node active">Dr. Andrew Huberman</div>
+                <div class="tab-node">Allyson Felix</div>
+                <div class="tab-node">Sir Lewis Hamilton</div>
+            </div>
+            <img src="https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&q=80" alt="Podcaster recording audio studio session" class="video-card-thumb">
+            <div class="block-quote">“I’ve been using AG1 since 2012 because it’s the simplest, most straightforward way for me to get my bases of important vitamins, minerals, and probiotics.”</div>
+            <div class="author-subtitle">NEUROSCIENTIST, HOST OF THE HUBERMAN LAB</div>
+        </section>
+
+        <section class="comparison-box">
+            <h2 class="mobile-sans-title">AG1 is a more in one solution</h2>
+            <div class="table-clip">
+                <table class="mobile-grid-table">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th class="ag1-highlight-col ag1-badge-header">AG1®</th>
+                            <th>Multivitamins</th>
+                            <th>Probiotics</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Vitamins</td>
+                            <td class="ag1-highlight-col"><span class="status-dot checked">✔</span></td>
+                            <td><span class="status-dot checked">✔</span></td>
+                            <td><span class="status-dot empty"></span></td>
+                        </tr>
+                        <tr>
+                            <td>Minerals</td>
+                            <td class="ag1-highlight-col"><span class="status-dot checked">✔</span></td>
+                            <td><span class="status-dot checked">✔</span></td>
+                            <td><span class="status-dot empty"></span></td>
+                        </tr>
+                        <tr>
+                            <td>Prebiotics</td>
+                            <td class="ag1-highlight-col"><span class="status-dot checked">✔</span></td>
+                            <td><span class="status-dot empty"></span></td>
+                            <td><span class="status-dot empty"></span></td>
+                        </tr>
+                        <tr>
+                            <td>Probiotics</td>
+                            <td class="ag1-highlight-col"><span class="status-dot checked">✔</span></td>
+                            <td><span class="status-dot empty"></span></td>
+                            <td><span class="status-dot checked">✔</span></td>
+                        </tr>
+                        <tr>
+                            <td>Greens &<br>Superfoods</td>
+                            <td class="ag1-highlight-col"><span class="status-dot checked">✔</span></td>
+                            <td><span class="status-dot empty"></span></td>
+                            <td><span class="status-dot empty"></span></td>
+                        </tr>
+                        <tr>
+                            <td>Antioxidants</td>
+                            <td class="ag1-highlight-col"><span class="status-dot checked">✔</span></td>
+                            <td><span class="status-dot empty"></span></td>
+                            <td><span class="status-dot empty"></span></td>
+                        </tr>
+                        <tr>
+                            <td>Stress<br>Adaptogens</td>
+                            <td class="ag1-highlight-col"><span class="status-dot checked">✔</span></td>
+                            <td><span class="status-dot empty"></span></td>
+                            <td><span class="status-dot empty"></span></td>
+                        </tr>
+                        <tr>
+                            <td style="border-bottom:none;">Digestive<br>Enzymes</td>
+                            <td class="ag1-highlight-col" style="border-bottom:none;"><span class="status-dot checked">✔</span></td>
+                            <td style="border-bottom:none;"><span class="status-dot empty"></span></td>
+                            <td style="border-bottom:none;"><span class="status-dot empty"></span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="table-caption-note">†Based on current available data for mass market dietary supplements.</p>
+        </section>
+
+        <section class="pricing-box">
+            <h2 class="mobile-sans-title">Get started with your AG1 journey for less than $3/day!</h2>
+            
+            <img src="https://images.unsplash.com/photo-1550989460-0adf9ea622e2?auto=format&fit=crop&q=80" alt="Complete system bundle kit layout profile" class="product-group-art">
+            
+            <div>
+                <div class="invoice-line">
+                    <span class="invoice-title">AG1: Pouch</span>
+                    <span class="invoice-value">$79/mo USD <span class="price-crossout">$99<sup>†</sup></span></span>
+                </div>
+                <div class="invoice-desc">30 day supply per pouch, ships every 30 days</div>
+                
+                <div class="section-sub-label">FIRST TIME SUBSCRIPTION INCLUDES:</div>
+                
+                <div class="kit-line">
+                    <span>Welcome Kit</span>
+                    <span>Free <span class="price-crossout">$28</span></span>
+                </div>
+                <div class="kit-sub-desc">Canister, Scoop, and a Shaker</div>
+                
+                <div class="kit-line">
+                    <span>AG1: Travel Packs (5 ct)</span>
+                    <span>Free <span class="price-crossout">$19</span></span>
+                </div>
+                <div class="kit-sub-desc">5 individual servings</div>
+                
+                <div class="grand-total-row">
+                    <span>Total</span>
+                    <span>$79/mo USD</span>
+                </div>
+                <div class="grand-total-footnote"><sup>†</sup> Value of one-time purchase</div>
+                
+                <button class="btn-pill-dark">Buy AG1 Now</button>
+                
+                <div class="double-guarantee-box">
+                    <div>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        90-day money back guarantee
+                    </div>
+                    <div>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        Update or cancel anytime
+                    </div>
+                </div>
+                
+                <div class="dietary-features-grid">
+                    <div class="dietary-node">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        VEGAN
+                    </div>
+                    <div class="dietary-node">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        GLUTEN-FREE
+                    </div>
+                    <div class="dietary-node">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        DAIRY-FREE
+                    </div>
+                    <div class="dietary-node">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        NON GMO
+                    </div>
+                    <div class="dietary-node">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        NO SUGAR ADDED
+                    </div>
+                    <div class="dietary-node">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        NO ARTIFICIAL SWEETENERS
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="social-reviews-box">
+            <div class="title-area">
+                <div class="stars-row" style="justify-content: flex-start; margin-bottom: 0.5rem;">
+                    <span class="star-icons">★★★★★</span>
+                    <span class="star-label">50,000+ Verified 5-star reviews</span>
+                </div>
+                <h2 class="mobile-sans-title" style="font-size: 2.4rem; margin-bottom: 2rem;">See what members are saying about AG1</h2>
+            </div>
+            
+            <div class="horizontal-scroller-track">
+                <div class="video-review-panel">
+                    <div class="video-box-container">
+                        <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80" alt="User narrative profile frame asset" style="width:100%; height:100%; object-fit:cover; border-radius:4px;">
+                        <div class="video-play-overlay"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg></div>
+                    </div>
+                    <div class="review-category-tag">Convenience</div>
+                    <h3>I feel so good</h3>
+                    <div class="review-author-name">JOE R.</div>
+                </div>
+                <div class="video-review-panel">
+                    <div class="video-box-container">
+                        <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80" alt="User testimonial thumbnail preview" style="width:100%; height:100%; object-fit:cover; border-radius:4px;">
+                        <div class="video-play-overlay"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg></div>
+                    </div>
+                    <div class="review-category-tag">Foundational Nutrition</div>
+                    <h3>Easy & convenient</h3>
+                    <div class="review-author-name">STEPHANIE C.</div>
+                </div>
+            </div>
+            
+            <div class="action-container">
+                <button class="btn-pill-outline">See All Reviews</button>
+            </div>
+        </section>
+
+        <section class="research-stats-box">
+            <h2 class="mobile-sans-title" style="font-size: 2.5rem;">Researched. Studied. Continuously Improved.</h2>
+            <div class="single-arm-badge">IN A SINGLE-ARM STUDY†</div>
+            
+            <div class="huge-stat-node">
+                <h1>97%</h1>
+                <p>of participants felt more energy after 30 days*</p>
+            </div>
+            
+            <div class="huge-stat-node">
+                <h1>80%</h1>
+                <p>noticed less gas & bloating after 30 days*</p>
+            </div>
+            
+            <p class="research-disclaimer">†In a third-party, single-arm study conducted on 35 healthy adults ages 25-48 assessing the self-perceived efficacy of AG1 over 90 days.</p>
+            
+            <button class="btn-pill-green">See Our Research Studies</button>
+        </section>
+
+        <section class="benefits-scoop-box">
+            <h2 class="mobile-sans-title">Whole body benefits in one scoop</h2>
+            <p>Even with the best diet, some nutrients can be hard to get. That's why AG1 delivers optimal amounts of nutrients in forms that help your body thrive.*</p>
+            
+            <button class="btn-pill-outline" style="margin-bottom: 2.5rem;">Full Ingredient List</button>
+            
+            <div class="benefit-product-card">
+                <div class="expand-toggle-icon">+</div>
+                <img src="https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?auto=format&fit=crop&q=80" alt="Organic component macro illustration">
+                <div class="benefit-text-area">
+                    <h3>Gut health</h3>
+                    <p>AG1 supports gut health with soothing, easy-to absorb ingredients that boost digestion and help ease bloating.*</p>
+                </div>
+            </div>
+
+            <div class="benefit-product-card">
+                <div class="expand-toggle-icon">+</div>
+                <img src="https://images.unsplash.com/photo-1596646549219-c709ceaeaf54?auto=format&fit=crop&q=80" alt="Adaptogen component botanical structural roots">
+                <div class="benefit-text-area">
+                    <h3>Focus & energy</h3>
+                    <p>Adaptogens and minerals help you feel sharp and focused while supporting your daily energy levels.*</p>
+                </div>
+            </div>
+
+            <div class="benefit-product-card">
+                <div class="expand-toggle-icon">+</div>
+                <img src="https://images.unsplash.com/photo-1611080626919-7cf5a9dbab5b?auto=format&fit=crop&q=80" alt="Botanical stress relief layer">
+                <div class="benefit-text-area">
+                    <h3>Stress & mood balance</h3>
+                    <p>Adaptogens and essential micronutrients help you feel calm and relaxed by balancing your body's response to various types of stress.*</p>
+                </div>
+            </div>
+
+            <div class="benefit-product-card">
+                <div class="expand-toggle-icon">+</div>
+                <img src="https://images.unsplash.com/photo-1610970881699-44a55b4cfd87?auto=format&fit=crop&q=80" alt="Citrus immune defense component framework">
+                <div class="benefit-text-area">
+                    <h3>Immune defense</h3>
+                    <p>You feel strong and nourished thanks to AG1's essential nutrients that support a healthy immune system.*</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="faq-block">
+            <h2 class="faq-headline">FAQs</h2>
+            
+            <details open>
+                <summary>How do I know if AG1 is right for me? <span class="faq-icon-marker">—</span></summary>
+                <div class="faq-body-panel">
+                    <p>AG1 is designed for people looking to support their foundational nutrition needs for whole body health.</p>
+                    <p>While we have a degree of individuality, all of our bodies are reliant on the same nutrient foundation to nourish the systems that power our health. AG1 is an easy, drinkable daily supplement that supports brain, gut, and immune health through a science-driven formula of vitamins, minerals, prebiotics, probiotics, stress adaptogens, mushrooms, superfoods, and digestive enzymes.*</p>
+                    <p>AG1 is not intended for individuals under 18 or pregnant/nursing women.</p>
+                </div>
+            </details>
+
+            <details>
+                <summary>How do I use AG1? <span class="faq-icon-marker">+</span></summary>
+                <div class="faq-body-panel"><p>Simply mix one scoop into 8 ounces of cold water once daily. Best taken on an empty stomach first thing in the morning for maximum bioavailability.</p></div>
+            </details>
+
+            <details>
+                <summary>When should I expect to see benefits? <span class="faq-icon-marker">+</span></summary>
+                <div class="faq-body-panel"><p>Many individuals notice improvements in energy levels, digestion, and general vitality within the first few weeks of consistent daily usage.</p></div>
+            </details>
+
+            <details>
+                <summary>What kind of benefits can I expect from taking AG1? <span class="faq-icon-marker">+</span></summary>
+                <div class="faq-body-panel"><p>Comprehensive support across major bodily systems including upgraded digestion, immune protection, nervous clarity, and optimized structural energy profiles.</p></div>
+            </details>
+
+            <details>
+                <summary>What does AG1 taste like? <span class="faq-icon-marker">+</span></summary>
+                <div class="faq-body-panel"><p>A refreshing, subtly sweet tropical essence profile enhanced with naturally occurring hints of pineapple and vanilla, crisp and clean without chalky residue.</p></div>
+            </details>
+
+            <details>
+                <summary>What makes AG1 different from other nutritional products? <span class="faq-icon-marker">+</span></summary>
+                <div class="faq-body-panel"><p>Synergistic whole-food construction engineered to replace complex multivitamin regimes with premium standard non-GMO sourced bio-available complexes.</p></div>
+            </details>
+
+            <details>
+                <summary>What products does AG1 replace? <span class="faq-icon-marker">+</span></summary>
+                <div class="faq-body-panel"><p>Replaces your standalone multivitamin, multi-mineral, prebiotic matrix, live strain probiotics, adaptogen tablet suite, and digestive enzyme capsules in one scoop.</p></div>
+            </details>
+
+            <details style="border-bottom: none;">
+                <summary>What measures do you take to ensure the quality of AG1? <span class="faq-icon-marker">+</span></summary>
+                <div class="faq-body-panel"><p>Every production run undergoes comprehensive rigorous analytical testing verified by trusted third-party agencies ensuring strict safety metrics.</p></div>
+            </details>
+        </section>
+
+        <section class="movement-signpost">
+            <h4>Join The Movement</h4>
+            <h2>#LiveAG1</h2>
+            <div class="insta-handle">
+                <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                @drinkag1
+            </div>
+        </section>
+
+        <footer>
+            <div class="footer-connect-title">CONNECT</div>
+            <div class="footer-connect-subtitle">Join Our Newsletter</div>
+            
+            <div class="newsletter-form-container">
+                <input type="email" placeholder="Your Email">
+                <button type="submit">→</button>
+            </div>
+            
+            <details class="footer-accordion">
+                <summary>SHOP <span class="faq-icon-marker">+</span></summary>
+                <ul class="footer-links-list">
+                    <li>All Products</li>
+                    <li>Gut Health</li>
+                    <li>Sleep Support</li>
+                    <li>Bundles</li>
+                </ul>
+            </details>
+
+            <details class="footer-accordion">
+                <summary>DAILY HEALTH <span class="faq-icon-marker">+</span></summary>
+                <ul class="footer-links-list">
+                    <li>What is AG1?</li>
+                    <li>AG1 Research</li>
+                    <li>AG1 Quality & Testing</li>
+                    <li>AG1 Ingredients</li>
+                    <li>AG1 Benefits</li>
+                    <li>AG1 Quiz</li>
+                </ul>
+            </details>
+
+            <details class="footer-accordion">
+                <summary>SLEEP SUPPORT <span class="faq-icon-marker">+</span></summary>
+                <ul class="footer-links-list">
+                    <li>What is AG2?</li>
+                    <li>AG2 Quality & Testing</li>
+                    <li>AG2 Ingredients</li>
+                    <li>AG2 Recipes</li>
+                </ul>
+            </details>
+
+            <details class="footer-accordion">
+                <summary>LEARN MORE <span class="faq-icon-marker">+</span></summary>
+                <ul class="footer-links-list">
+                    <li>About Us</li>
+                    <li>Leadership</li>
+                    <li>Refer Friends</li>
+                    <li>Partnerships</li>
+                    <li>Healthcare Professionals</li>
+                    <li>Impact Report</li>
+                    <li>AG1 Membership</li>
+                </ul>
+            </details>
+
+            <details class="footer-accordion" style="border-bottom: none; margin-bottom: 2rem;">
+                <summary>CONTACT & SUPPORT <span class="faq-icon-marker">+</span></summary>
+                <ul class="footer-links-list">
+                    <li>My Account</li>
+                    <li>Track Your Order</li>
+                    <li>Help</li>
+                    <li>Careers</li>
+                    <li>Product Authentication</li>
+                    <li>Accessibility Statement</li>
+                    <li>FAQs</li>
+                </ul>
+            </details>
+
+            <div class="footer-social-strip">
+                <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                <svg viewBox="0 0 24 24"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg>
+                <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                <svg viewBox="0 0 24 24"><path d="M12.525.02c1.31.043 2.51.524 3.53 1.408a6.83 6.83 0 0 0 1.93 1.05c.01.62-.03 1.24-.04 1.86a8.21 8.21 0 0 1-3.41-1.39v12.2a6.45 6.45 0 0 1-1.16 3.51 6.55 6.55 0 0 1-8.1 1.62A6.36 6.36 0 0 1 2 14.53a6.44 6.44 0 0 1 5.4-6.37v2.02a4.39 4.39 0 0 0-3.37 3.54 4.47 4.47 0 0 0 3.74 5.12 4.37 4.37 0 0 0 4.88-3.08c.08-.29.1-.59.1-.89V0h-.22z"/></svg>
+                <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93-.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            </div>
+
+            <div class="mega-brand-watermark">AG1®</div>
+            <div class="copyright-tag">© 2026 AG1</div>
+            
+            <div class="footer-divider-line"></div>
+            
+            <div class="localization-selector-node">
+                <span class="flag-icon"></span>
+                <span>English&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;$ United States (USD)</span>
+            </div>
+            
+            <div class="footer-divider-line"></div>
+
+            <div class="fda-regulatory-card">
+                * These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure or prevent any disease.
+            </div>
+
+            <div class="fine-legal-disclosures-box">
+                <p>Information on this site is provided for informational purposes only. It is not meant to substitute for medical advice from your physician or other medical professional. You should not use the information contained herein for diagnosing or treating a health problem or disease, or prescribing any medication. Carefully read all product documentation. If you have or suspect that you have a medical problem, promptly contact your regular health care provider.</p>
+                <p>**Offer valid for new subscribers only. Valid on the first shipment only of one new AG1 and/or one new AGZ subscription. Renewals bill automatically at the then current rate until canceled. Cannot be combined with other offers or discounts and cannot be applied to prior purchases. One per customer. Non-transferable. Limited time only.</p>
+                <p>**AG1 Welcome Kit Offer valid for new AG1 subscribers only. AGZ frother Offer valid for first AGZ order only.</p>
+                <p><sup>◊</sup>According to IQVIA Pro Voice Survey of 248 primary care physicians in December 2025.</p>
+                <p><sup>††</sup>Free shipping on subscription purchases for new U.S. customers only.</p>
+                
+                <ol style="margin-left: 1.2rem; margin-top: 1rem;">
+                    <li style="margin-bottom: 0.8rem; padding-left: 0.2rem;">In a triple-blind, randomized, placebo-controlled parallel-designed clinical trial evaluating nutrient biomarkers and microbiome shifts in 105 healthy adults ages 20-59 over the course of 12 weeks.</li>
+                    <li style="margin-bottom: 0.8rem; padding-left: 0.2rem;">In a double-blind, randomized, placebo-controlled 2-week crossover clinical trial assessing nutrient gaps and microbiome shifts in 20 active adults ages 19-37.</li>
+                </ol>
+            </div>
+
+            <div class="bottom-utility-links">
+                <a href="#">Privacy</a>
+                <a href="#">Do Not Sell My Personal Info</a>
+                <a href="#">Terms & Conditions</a>
+            </div>
+        </footer>
+
+    </div>
+
+    <script>
+        function toggleCart(isOpen) {
+            const cart = document.getElementById('cartDrawer');
+            cart.style.display = isOpen ? 'flex' : 'none';
+            // Block scrolling of background main content view while overlay is active
+            document.body.style.overflow = isOpen ? 'hidden' : 'auto';
+        }
+
+        function toggleMenu(isOpen) {
+            const menu = document.getElementById('menuDrawer');
+            menu.style.display = isOpen ? 'flex' : 'none';
+            document.body.style.overflow = isOpen ? 'hidden' : 'auto';
+        }
+    </script>
+</body>
+</html>
